@@ -55,7 +55,7 @@ protected[pit] case class PITJoinExec(
       sparkContext,
       "number of output rows"
     )
-  )
+  ) ++ aggressiveBHJMetrics ++ cancellationMetrics ++ joinFallbackMetrics ++ driverMetrics ++ pqeCostModelBHJMetrics ++ costBasedCancellationMetrics
 
   override def outputOrdering: Seq[SortOrder] = customJoinType match {
     // For PIT join, the order should be in descending time order for both sides
@@ -593,7 +593,7 @@ protected[pit] case class PITJoinExec(
     }
   }
 
-  override def needCopyResult: Boolean = true
+  override def needCopyResult(ctx: CodegenContext): String = "true"
 
   override protected def withNewChildrenInternal(
       newLeft: SparkPlan,
